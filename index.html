@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سودوكو — لغز كل يوم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="سودوكو بالعربي: لغز جديد كل يوم، أربع مستويات، يشتغل من غير نت.">
+<meta name="theme-color" content="#f4f1e9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="سودوكو">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <div>
+        <h1>سودوكو</h1>
+        <p class="sub" id="subtitle">لغز اليوم</p>
+      </div>
+    </div>
+    <button class="install" id="btnInstall" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+      ثبّت التطبيق
+    </button>
+  </header>
+
+  <nav class="levels" role="tablist" aria-label="مستوى الصعوبة" id="levels">
+    <button role="tab" data-level="easy" aria-selected="true">سهل</button>
+    <button role="tab" data-level="medium" aria-selected="false">متوسط</button>
+    <button role="tab" data-level="hard" aria-selected="false">صعب</button>
+    <button role="tab" data-level="expert" aria-selected="false">خبير</button>
+  </nav>
+
+  <div class="hud">
+    <div class="hud-item"><span class="k">الوقت</span><b id="timer">٠٠:٠٠</b></div>
+    <div class="hud-item"><span class="k">أخطاء</span><b id="mistakes">٠</b></div>
+    <div class="hud-item" id="hudHints"><span class="k">تلميحات</span><b id="hintsLeft">٣</b></div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board" role="grid" aria-label="شبكة السودوكو"></div>
+    <div class="win" id="win" hidden>
+      <div class="win-card">
+        <h2 id="winTitle">خلصت اللغز</h2>
+        <p id="winSub">شغل نظيف</p>
+        <div class="win-stats">
+          <div><span>الوقت</span><b id="winTime">٠٠:٠٠</b></div>
+          <div><span>أخطاء</span><b id="winMistakes">٠</b></div>
+          <div><span>تلميحات</span><b id="winHints">٠</b></div>
+        </div>
+        <div class="row">
+          <button class="primary" id="winShare">شارك النتيجة</button>
+          <button id="winNew">لغز جديد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pad" id="pad"></div>
+
+  <div class="tools">
+    <button id="btnNotes" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      ملاحظات
+    </button>
+    <button id="btnErase">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 6-6 7 7-3 3H8z"/><path d="M13 9 17 5l4 4-4 4"/></svg>
+      مسح
+    </button>
+    <button id="btnUndo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-4"/></svg>
+      تراجع
+    </button>
+    <button id="btnHint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11Z"/></svg>
+      تلميح
+    </button>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="btnNew">لغز جديد</button>
+    <button id="btnShare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px;opacity:.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7 15.4 6.3M8.6 13.3l6.8 4.4"/></svg>
+      مشاركة
+    </button>
+    <button id="btnDigits" aria-label="تبديل شكل الأرقام">١٢٣</button>
+  </div>
+
+  <footer class="foot" id="foot">لغز جديد كل يوم · مجاني · بدون إعلانات</footer>
+
+</div>
+
+<div class="sheet" id="installSheet" hidden>
+  <div class="sheet-card">
+    <h3>ثبّت سودوكو على شاشتك</h3>
+    <p id="installHint">كده هتفتح زي أي تطبيق، وتشتغل من غير نت.</p>
+    <ol id="installSteps"></ol>
+    <button class="close" id="installClose">تمام</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./sudoku.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
