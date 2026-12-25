@@ -7,6 +7,12 @@
   var HINTS_MAX = 3;
   var KEEP_STATES = 12;
 
+  // ⚑ مفتاح الإعلان المكافئ.
+  // false = «فرصة تانية» ببلاش. true = نفس الزرار بالظبط، بس بيعرض إعلان مكافئ
+  // والنص بيتغير لوحده لـ«شاهد إعلان». الشكل ما بيتغيرش خالص.
+  var REWARDED_ADS_ENABLED = false;
+  var MISTAKE_LIMIT = 3;
+
   var el = {
     board: document.getElementById('board'),
     pad: document.getElementById('pad'),
@@ -32,6 +38,14 @@
     winHints: document.getElementById('winHints'),
     winShare: document.getElementById('winShare'),
     winNew: document.getElementById('winNew'),
+    lose: document.getElementById('lose'),
+    loseTime: document.getElementById('loseTime'),
+    loseMistakes: document.getElementById('loseMistakes'),
+    loseRetries: document.getElementById('loseRetries'),
+    loseRetry: document.getElementById('loseRetry'),
+    loseNew: document.getElementById('loseNew'),
+    loseNote: document.getElementById('loseNote'),
+    hudMistakes: document.getElementById('hudMistakes'),
     sheet: document.getElementById('installSheet'),
     sheetSteps: document.getElementById('installSteps'),
     sheetHint: document.getElementById('installHint'),
@@ -97,6 +111,8 @@
       hintsUsed: g.hintsUsed,
       seconds: g.seconds,
       done: g.done,
+      lost: !!g.lost,
+      retries: g.retries || 0,
       savedAt: Date.now()
     }));
     pruneStates('sudoku:state:' + g.id);
@@ -123,7 +139,9 @@
         mistakes: s.mistakes || 0,
         hintsUsed: s.hintsUsed || 0,
         seconds: s.seconds || 0,
-        done: !!s.done
+        done: !!s.done,
+        lost: !!s.lost,
+        retries: s.retries || 0
       };
     } catch (e) { return null; }
   }
@@ -270,7 +288,8 @@
     }
 
     el.timer.textContent = fmtTime(g.seconds);
-    el.mistakes.textContent = d(g.mistakes);
+    el.mistakes.textContent = d(g.mistakes) + '/' + d(MISTAKE_LIMIT);
+    el.hudMistakes.classList.toggle('is-bad', g.mistakes >= MISTAKE_LIMIT - 1);
     var leftHints = Math.max(0, HINTS_MAX - g.hintsUsed);
     el.hintsLeft.textContent = d(leftHints);
     el.hudHints.classList.toggle('is-low', leftHints === 0);
@@ -305,6 +324,8 @@
         notes: new Array(81).fill(0),
         hinted: {},
         mistakes: 0,
+        lost: false,
+        retries: 0,
         hintsUsed: 0,
         seconds: 0,
         done: false
@@ -312,14 +333,18 @@
     }
     g.kind = kind;
     g.seed = seed;
+    store('sudoku:last', id);
     state.game = g;
     state.selected = -1;
     state.undo = [];
     state.notesMode = false;
     el.win.hidden = true;
+    el.lose.hidden = true;
+    setRetryLabel();
     startClock();
     paint();
     if (g.done) showWin(true);
+    else if (g.lost) { stopClock(); showLose(true); }
   }
 
   function dailyGame() {
@@ -330,6 +355,30 @@
   function randomGame() {
     var seed = 'r' + Date.now() + '-' + Math.floor(Math.random() * 99999);
     startGame('random:' + seed + ':' + state.level, 'random', seed);
+  }
+
+  // عند الفتح: كمّل آخر لعبة لسه مخلصتش، وإلا افتح لغز النهاردة
+  function resumeLast() {
+    var last = store('sudoku:last');
+    if (last) {
+      var parts = last.split(':');
+      var kind = parts[0];
+      var lvl = parts[parts.length - 1];
+      var saved = loadState(last);
+      if (saved && !saved.done && LEVELS.indexOf(lvl) >= 0) {
+        if (kind === 'random') {
+          state.level = lvl;
+          startGame(last, 'random', last.slice(7, last.lastIndexOf(':')));
+          return;
+        }
+        if (kind === 'daily' && parts[1] === todayKey()) {
+          state.level = lvl;
+          startGame(last, 'daily', 'daily-' + parts[1] + '-' + lvl);
+          return;
+        }
+      }
+    }
+    dailyGame();
   }
 
   function startClock() {
@@ -375,14 +424,14 @@
 
   function selectCell(i) {
     var g = state.game;
-    if (!g || g.done) return;
+    if (!g || g.done || g.lost) return;
     state.selected = i;
     paint();
   }
 
   function inputDigit(v) {
     var g = state.game;
-    if (!g || g.done) return;
+    if (!g || g.done || g.lost) return;
     var i = state.selected;
     if (i < 0 || g.puzzle[i] !== 0) { toast('اختار خانة فاضية الأول'); return; }
 
@@ -398,14 +447,19 @@
     g.values[i] = v;
     g.notes[i] = 0;
     delete g.hinted[i];
+
+    // الخطأ بيتحسب على الرقم الغلط بس — الملاحظات والتلميح مش أخطاء
     if (v !== g.solution[i]) {
       g.mistakes++;
-    } else {
-      // شيل الرقم من ملاحظات الجيران
-      var ps = peers(i);
-      for (var k = 0; k < ps.length; k++) {
-        g.notes[ps[k]] &= ~(1 << (v - 1));
-      }
+      paint(); saveStateSoon();
+      if (g.mistakes >= MISTAKE_LIMIT) { endWithLoss(); return; }
+      checkWin();
+      return;
+    }
+
+    var ps = peers(i);
+    for (var k = 0; k < ps.length; k++) {
+      g.notes[ps[k]] &= ~(1 << (v - 1));
     }
     paint(); saveStateSoon();
     checkWin();
@@ -413,7 +467,7 @@
 
   function eraseCell() {
     var g = state.game;
-    if (!g || g.done) return;
+    if (!g || g.done || g.lost) return;
     var i = state.selected;
     if (i < 0 || g.puzzle[i] !== 0) return;
     if (g.values[i] === 0 && !g.notes[i]) return;
@@ -426,7 +480,7 @@
 
   function undo() {
     var g = state.game;
-    if (!g || !state.undo.length) return;
+    if (!g || g.lost || !state.undo.length) return;
     var u = state.undo.pop();
     g.values[u.i] = u.v;
     g.notes[u.i] = u.n;
@@ -437,7 +491,7 @@
 
   function hint() {
     var g = state.game;
-    if (!g || g.done) return;
+    if (!g || g.done || g.lost) return;
     if (g.hintsUsed >= HINTS_MAX) { toast('مفيش تلميحات باقية في اللغز ده'); return; }
     var empty = [];
     for (var i = 0; i < 81; i++) {
@@ -476,6 +530,60 @@
       ? 'شغل نظيف، ولا خطأ ولا تلميح.'
       : (g.mistakes === 0 ? 'ولا خطأ واحد. الوقت ' + fmtTime(g.seconds) : 'المرة الجاية أقل أخطاء.');
     el.win.hidden = false;
+  }
+
+  function endWithLoss() {
+    var g = state.game;
+    if (!g) return;
+    g.lost = true;
+    stopClock();
+    saveState();
+    paint();
+    showLose(false);
+  }
+
+  function showLose() {
+    var g = state.game;
+    el.loseTime.textContent = fmtTime(g.seconds);
+    el.loseMistakes.textContent = d(g.mistakes) + '/' + d(MISTAKE_LIMIT);
+    el.loseRetries.textContent = d(g.retries || 0);
+    setRetryLabel();
+    el.lose.hidden = false;
+  }
+
+  function setRetryLabel() {
+    el.loseRetry.textContent = REWARDED_ADS_ENABLED ? 'شاهد إعلان' : 'فرصة تانية';
+    el.loseNote.textContent = REWARDED_ADS_ENABLED
+      ? 'إعلان قصير، وبعدها تكمّل نفس اللغز بـ٣ أخطاء جداد.'
+      : 'بترجّعلك ٣ أخطاء جداد وتكمّل نفس اللغز.';
+  }
+
+  // نقطة الإعلان المكافئ: لما REWARDED_ADS_ENABLED يبقى true،
+  // اربط SDK الإعلانات هنا ورجّع true لو المشاهد خلّص الإعلان.
+  function showRewardedAd() {
+    return new Promise(function (resolve) { resolve(true); });
+  }
+
+  function requestExtraChance() {
+    var g = state.game;
+    if (!g || !g.lost) return;
+    if (!REWARDED_ADS_ENABLED) { grantExtraChance(); return; }
+    showRewardedAd().then(function (ok) {
+      if (ok) grantExtraChance();
+      else toast('الإعلان مكملش — جرّب تاني');
+    });
+  }
+
+  function grantExtraChance() {
+    var g = state.game;
+    g.mistakes = 0;
+    g.lost = false;
+    g.retries = (g.retries || 0) + 1;
+    el.lose.hidden = true;
+    startClock();
+    paint();
+    saveState();
+    toast('٣ أخطاء جداد — كمّل');
   }
 
   function shareText() {
@@ -600,6 +708,8 @@
     el.btnShare.addEventListener('click', share);
     el.winShare.addEventListener('click', share);
     el.winNew.addEventListener('click', randomGame);
+    el.loseRetry.addEventListener('click', requestExtraChance);
+    el.loseNew.addEventListener('click', randomGame);
     el.btnDigits.addEventListener('click', function () {
       state.digits = state.digits === 'ar' ? 'lat' : 'ar';
       store('sudoku:digits', state.digits);
@@ -654,7 +764,7 @@
     buildPad();
     bind();
     refreshInstall();
-    dailyGame();
+    resumeLast();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

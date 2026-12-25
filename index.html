@@ -41,7 +41,7 @@
 
   <div class="hud">
     <div class="hud-item"><span class="k">الوقت</span><b id="timer">٠٠:٠٠</b></div>
-    <div class="hud-item"><span class="k">أخطاء</span><b id="mistakes">٠</b></div>
+    <div class="hud-item" id="hudMistakes"><span class="k">أخطاء</span><b id="mistakes">٠/٣</b></div>
     <div class="hud-item" id="hudHints"><span class="k">تلميحات</span><b id="hintsLeft">٣</b></div>
   </div>
 
@@ -60,6 +60,23 @@
           <button class="primary" id="winShare">شارك النتيجة</button>
           <button id="winNew">لغز جديد</button>
         </div>
+      </div>
+    </div>
+    <div class="lose" id="lose" hidden>
+      <div class="win-card lose-card">
+        <div class="lose-mark" aria-hidden="true">!</div>
+        <h2>خلصت الأخطاء</h2>
+        <p id="loseReason">وصلت للحد الأقصى ٣ أخطاء في نفس اللغز.</p>
+        <div class="win-stats">
+          <div><span>الوقت</span><b id="loseTime">٠٠:٠٠</b></div>
+          <div><span>أخطاء</span><b id="loseMistakes">٣/٣</b></div>
+          <div><span>فرص</span><b id="loseRetries">٠</b></div>
+        </div>
+        <div class="row">
+          <button class="primary" id="loseRetry">فرصة تانية</button>
+          <button id="loseNew">لغز جديد</button>
+        </div>
+        <p class="lose-note" id="loseNote">بترجّعلك ٣ أخطاء جداد وتكمّل نفس اللغز.</p>
       </div>
     </div>
   </div>
