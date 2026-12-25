@@ -505,3 +505,12 @@ button {
   color: var(--ink-soft);
   opacity: .9;
 }
+
+/* ---------- الأرقام: اتجاه ثابت من الشمال لليمين ---------- */
+#timer, #mistakes, #hintsLeft,
+#winTime, #winMistakes, #winHints,
+#loseTime, #loseMistakes, #loseRetries,
+.pad button .left {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

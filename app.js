@@ -163,7 +163,7 @@
       var h = Math.floor(m / 60);
       return d(h) + ':' + d(pad2(m % 60)) + ':' + d(pad2(s));
     }
-    return d(pad2(m)) + ':' + d(pad2(s));
+    return d(m) + ':' + d(pad2(s));
   }
 
   function todayKey() {

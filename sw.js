@@ -1,5 +1,5 @@
 /* عامل الخدمة — يخزّن اللعبة كلها عشان تشتغل من غير نت */
-var CACHE = 'sudoku-v2';
+var CACHE = 'sudoku-v3';
 var ASSETS = [
   './',
   './index.html',
