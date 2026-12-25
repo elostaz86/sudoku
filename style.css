@@ -114,6 +114,30 @@ button {
   white-space: nowrap;
 }
 .install svg { width: 14px; height: 14px; }
+.top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+.cross {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(31, 42, 55, .08);
+}
+.cross svg { width: 13px; height: 13px; opacity: .75; }
+.cross:active { transform: scale(.97); background: var(--accent-soft); }
+
+@media (max-width: 360px) {
+  .cross { padding: 7px 8px; font-size: 11px; }
+  .cross span { display: none; }
+}
+
 .install:active { transform: scale(.97); }
 
 /* ---------- المستويات ---------- */

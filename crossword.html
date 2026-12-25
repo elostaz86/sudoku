@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كلمات متقاطعة — لغز كل يوم</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="كلمات متقاطعة بالعربي: لغز جديد كل يوم، أسئلة بالفصحى، وتلميح لو احتجت. يشتغل من غير نت.">
+<meta name="theme-color" content="#f4f1e9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="كلمات متقاطعة">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="stylesheet" href="./crossword.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <a class="back" href="./index.html" aria-label="رجوع للسودوكو" title="رجوع للسودوكو">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </a>
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <div>
+        <h1>كلمات متقاطعة</h1>
+        <p class="sub" id="sub">لغز اليوم</p>
+      </div>
+    </div>
+    <button class="install" id="btnInstall" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+      ثبّت
+    </button>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item"><span class="k">الوقت</span><b id="timer">٠٠:٠٠</b></div>
+    <div class="hud-item"><span class="k">كلمات</span><b id="progress">٠/٠</b></div>
+    <div class="hud-item" id="hudHints"><span class="k">تلميحات</span><b id="hintsLeft">٣</b></div>
+  </div>
+
+  <div class="cluebar">
+    <button class="nav" id="prevClue" aria-label="السؤال اللي فات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <button class="cluebar-main" id="cluebarMain">
+      <span class="tag" id="clueTag">اختار خانة</span>
+      <span class="txt" id="clueTxt">دوس على أي خانة في الشبكة يظهرلك سؤالها</span>
+    </button>
+    <button class="nav" id="nextClue" aria-label="السؤال اللي بعده">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+    </button>
+  </div>
+
+  <div class="board-wrap">
+    <div class="grid" id="grid" role="grid" aria-label="شبكة الكلمات المتقاطعة"></div>
+    <div class="win" id="win" hidden>
+      <div class="win-card">
+        <h2>خلصت الشبكة</h2>
+        <p id="winSub">شغل نظيف</p>
+        <div class="win-stats">
+          <div><span>الوقت</span><b id="winTime">٠٠:٠٠</b></div>
+          <div><span>كلمات</span><b id="winWords">٠</b></div>
+          <div><span>تلميحات</span><b id="winHints">٠</b></div>
+        </div>
+        <div class="row">
+          <button class="primary" id="winShare">شارك النتيجة</button>
+          <button id="winClose">بص على الحل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tools">
+    <button id="btnHint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11Z"/></svg>
+      تلميح
+    </button>
+    <button id="btnErase">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 6-6 7 7-3 3H8z"/><path d="M13 9 17 5l4 4-4 4"/></svg>
+      مسح
+    </button>
+    <button id="btnShare">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7 15.4 6.3M8.6 13.3l6.8 4.4"/></svg>
+      مشاركة
+    </button>
+    <button id="btnArchive">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M6 7v12h12V7"/><path d="M9 11h6"/><path d="M8 4h8l1 3H7z"/></svg>
+      أرشيف
+    </button>
+  </div>
+
+  <div class="clues" id="clues"></div>
+
+  <footer class="foot" id="foot">لغز جديد كل يوم · مجاني · بدون إعلانات</footer>
+
+</div>
+
+<div class="sheet" id="archiveSheet" hidden>
+  <div class="sheet-card">
+    <h3>الأرشيف</h3>
+    <p>اللغز النهاردة، الأيام اللي فاتت، وألغاز جاهزة للتمرين.</p>
+    <div class="arch-list" id="archList"></div>
+    <button class="close" id="archClose">تمام</button>
+  </div>
+</div>
+
+<div class="sheet" id="installSheet" hidden>
+  <div class="sheet-card">
+    <h3>ثبّت كلمات متقاطعة على شاشتك</h3>
+    <p id="installHint">كده هتفتح زي أي تطبيق، وتشتغل من غير نت.</p>
+    <ol id="installSteps"></ol>
+    <button class="close" id="installClose">تمام</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./crossword-data.js"></script>
+<script src="./crossword.js"></script>
+</body>
+</html>
